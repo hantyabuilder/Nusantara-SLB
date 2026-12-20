@@ -1,0 +1,6 @@
+{
+  "name": "Nusantara SLB Planner",
+  "description": "Multi-Agent AI Sale and Leaseback (SLB) Planner untuk aset pabrik dan gudang industri di Indonesia dengan analisis pajak, PSAK 73, legalitas, dan AI Deal Advisor interaktif.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
