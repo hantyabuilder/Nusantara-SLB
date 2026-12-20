@@ -91,7 +91,6 @@ export default function App() {
   // Responsive layout states
   const [chatOpenDesktop, setChatOpenDesktop] = useState(true);
   const [mobileInputsOpen, setMobileInputsOpen] = useState(false);
-  const [mobileChatOpen, setMobileChatOpen] = useState(false);
 
   // Chat states
   const [messages, setMessages] = useState<ChatMessage[]>(() => [
@@ -409,6 +408,19 @@ export default function App() {
           >
             Term Sheet
           </button>
+          <button
+            type="button"
+            onClick={() => {
+              if (window.innerWidth >= 1024) {
+                setChatOpenDesktop(true);
+              } else {
+                scrollToSection('chat-ai-inline');
+              }
+            }}
+            className="hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            Chat AI
+          </button>
         </nav>
 
         <div className="flex items-center gap-2 shrink-0">
@@ -434,7 +446,7 @@ export default function App() {
       </header>
 
       {/* Mobile Secondary Toolbar */}
-      <div className="flex xl:hidden items-center justify-between gap-2 px-4 py-2 bg-white border-b border-slate-200 shrink-0 no-print">
+      <div className="flex lg:hidden items-center justify-between gap-2 px-4 py-2 bg-white border-b border-slate-200 shrink-0 no-print">
         <button
           type="button"
           onClick={() => setMobileInputsOpen(true)}
@@ -445,18 +457,18 @@ export default function App() {
         </button>
         <button
           type="button"
-          onClick={() => setMobileChatOpen(true)}
+          onClick={() => scrollToSection('chat-ai-inline')}
           className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-[#0F172A] text-white rounded-md whitespace-nowrap shrink-0 cursor-pointer"
         >
           <MessageSquare className="w-3.5 h-3.5 text-emerald-400" />
-          AI Deal Advisor
+          Ke Chat AI
         </button>
       </div>
 
       {/* Main 3-Column Split Workspace */}
       <div className="flex-1 flex min-h-0 relative overflow-hidden">
         {/* Column 1: Left Parameter Sidebar (Desktop Fixed) */}
-        <div className="hidden lg:block w-[290px] xl:w-[300px] shrink-0 h-full no-print">
+        <div className="hidden lg:block w-[252px] xl:w-[290px] shrink-0 h-full no-print">
           <InputSidebar
             params={params}
             onChange={setParams}
@@ -523,7 +535,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setChatOpenDesktop(true)}
-                className="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-white border border-slate-200 hover:border-emerald-500 text-slate-800 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-white border border-slate-200 hover:border-emerald-500 text-slate-800 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <PanelRightOpen className="w-3.5 h-3.5 text-emerald-600" />
                 Buka AI Deal Advisor
@@ -633,6 +645,19 @@ export default function App() {
             </div>
           </section>
 
+          {/* Inline AI Deal Advisor Chatbox on Homepage for < 1024px viewports */}
+          <div id="chat-ai-inline" className="lg:hidden h-[460px] no-print">
+            <DealAdvisorChat
+              variant="inline"
+              messages={messages}
+              params={params}
+              calc={calc}
+              isSending={isChatSending}
+              isPipelineRunning={isPipelineRunning}
+              onSendMessage={handleSendChat}
+            />
+          </div>
+
           {/* 1–15 Year Rent Projection Chart */}
           <CashflowChart
             projections={calc.projections}
@@ -670,10 +695,11 @@ export default function App() {
           </footer>
         </main>
 
-        {/* Column 3: Right AI Deal Advisor Chatbox (Always Visible on XL Desktop) */}
+        {/* Column 3: Right AI Deal Advisor Chatbox (Always Visible on Desktop >= 1024px) */}
         {chatOpenDesktop && (
-          <div className="hidden xl:block w-[368px] shrink-0 h-full no-print">
+          <div className="hidden lg:block w-[320px] xl:w-[368px] shrink-0 h-full no-print">
             <DealAdvisorChat
+              variant="sidebar"
               messages={messages}
               params={params}
               calc={calc}
@@ -682,27 +708,6 @@ export default function App() {
               onSendMessage={handleSendChat}
               onCollapse={() => setChatOpenDesktop(false)}
             />
-          </div>
-        )}
-
-        {/* Mobile / Medium Screen Chat Drawer */}
-        {mobileChatOpen && (
-          <div className="fixed inset-0 z-50 xl:hidden flex justify-end">
-            <div
-              className="absolute inset-0 bg-slate-900/50"
-              onClick={() => setMobileChatOpen(false)}
-            />
-            <div className="relative w-[380px] max-w-[92vw] h-full bg-white shadow-xl flex flex-col">
-              <DealAdvisorChat
-                messages={messages}
-                params={params}
-                calc={calc}
-                isSending={isChatSending}
-                isPipelineRunning={isPipelineRunning}
-                onSendMessage={handleSendChat}
-                onCollapse={() => setMobileChatOpen(false)}
-              />
-            </div>
           </div>
         )}
       </div>

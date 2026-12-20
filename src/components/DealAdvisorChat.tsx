@@ -17,7 +17,8 @@ interface DealAdvisorChatProps {
   isSending: boolean;
   isPipelineRunning: boolean;
   onSendMessage: (text: string) => void;
-  onCollapse: () => void;
+  onCollapse?: () => void;
+  variant?: 'sidebar' | 'inline';
 }
 
 const QUICK_PROMPTS = [
@@ -35,13 +36,18 @@ export function DealAdvisorChat({
   isPipelineRunning,
   onSendMessage,
   onCollapse,
+  variant = 'sidebar',
 }: DealAdvisorChatProps) {
   const [input, setInput] = useState('');
-  const bottomRef = useRef<HTMLDivElement | null>(null);
+  const scrollRef = useRef<HTMLDivElement | null>(null);
   const loc = LOCATION_OPTIONS[params.locationType] ?? LOCATION_OPTIONS.tier2;
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+    if (messages.length <= 1 && !isSending) return;
+    const el = scrollRef.current;
+    if (el) {
+      el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+    }
   }, [messages, isSending]);
 
   const handleSubmit = (e?: React.FormEvent) => {
@@ -59,10 +65,16 @@ export function DealAdvisorChat({
     }
   };
 
+  const isInline = variant === 'inline';
+
   return (
     <aside
       aria-label="AI Deal Advisor Chatbox"
-      className="flex flex-col bg-white border-l border-slate-200 h-full"
+      className={`flex flex-col bg-white h-full ${
+        isInline
+          ? 'border border-slate-200 rounded-lg overflow-hidden shadow-xs'
+          : 'border-l border-slate-200'
+      }`}
     >
       {/* Header */}
       <div className="px-4 py-3.5 border-b border-slate-200 flex items-start justify-between gap-2 bg-[#0F172A] text-white">
@@ -75,15 +87,17 @@ export function DealAdvisorChat({
             {loc.shortLabel} · {formatIDRCompact(calc.recommendedSalePrice)} · {params.leaseTenor} Thn · {params.sellerStatus}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={onCollapse}
-          className="p-1.5 text-slate-300 hover:text-white hover:bg-white/10 rounded transition-colors shrink-0 cursor-pointer"
-          title="Tutup panel chat"
-          aria-label="Tutup panel chat"
-        >
-          <PanelRightClose className="w-4 h-4" />
-        </button>
+        {!isInline && onCollapse && (
+          <button
+            type="button"
+            onClick={onCollapse}
+            className="p-1.5 text-slate-300 hover:text-white hover:bg-white/10 rounded transition-colors shrink-0 cursor-pointer"
+            title="Tutup panel chat"
+            aria-label="Tutup panel chat"
+          >
+            <PanelRightClose className="w-4 h-4" />
+          </button>
+        )}
       </div>
 
       {/* Live Context Strip */}
@@ -108,7 +122,10 @@ export function DealAdvisorChat({
       </div>
 
       {/* Messages Area */}
-      <div className="flex-1 overflow-y-auto panel-scroll px-4 py-4 space-y-3.5">
+      <div
+        ref={scrollRef}
+        className="flex-1 overflow-y-auto panel-scroll px-4 py-4 space-y-3.5"
+      >
         {messages.map((msg) => {
           const isUser = msg.role === 'user';
           return (
@@ -166,7 +183,6 @@ export function DealAdvisorChat({
             </div>
           </div>
         )}
-        <div ref={bottomRef} />
       </div>
 
       {/* Quick Prompt Chips */}
